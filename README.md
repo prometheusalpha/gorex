@@ -48,7 +48,10 @@ terminal plugin (Ghostty's libghostty-vt). No webview, no cgo: one ~15 MB app.
 from 0.8 to 2 times the font's (1.2: rows 20% taller), and a `theme` of
 Ghostty's, by name as its theme setting takes it (`"Ayu Mirage"`, or
 `"light:Rose Pine Dawn,dark:Rose Pine"`), from `~/.config/ghostty/themes`
-or those Ghostty ships. Reload Settings (⇧⌘,) applies it again.
+or those Ghostty ships. Reload Settings (⇧⌘,) applies it again. `cursor` is
+`"solid"` to stop the cursor blinking (`"blink"` is the default); it applies
+to panes opened after the change, and keeps programs from turning blinking
+on with `?12h`.
 
 ## Shortcuts
 

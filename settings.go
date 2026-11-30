@@ -22,8 +22,11 @@ import (
 // server's state.
 type settings struct {
 	// Appearance is "light", "dark", or "" to follow the system.
-	Appearance string  `json:"appearance,omitempty"`
-	FontSize   float32 `json:"fontSize,omitempty"`
+	Appearance string `json:"appearance,omitempty"`
+	// Cursor is "solid" to keep the cursor from blinking, or "blink" (the
+	// default). A program can still make it blink.
+	Cursor   string  `json:"cursor,omitempty"`
+	FontSize float32 `json:"fontSize,omitempty"`
 	// FontFamily is a family, or a comma-separated list, that the
 	// terminals try before the embedded JetBrains Mono.
 	FontFamily string `json:"fontFamily,omitempty"`

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -201,7 +202,7 @@ func (a *App) newPane(dir string, cols, rows int) *Pane {
 // attach makes the pane's terminal, attached to its session.
 func (a *App) attach(p *Pane, cols, rows int) {
 	if p.SID == "" {
-		term, err := terminal.New(terminal.Options{Conn: nopConn{}, Transparent: true, Font: termFont, Theme: lightTerm, DarkTheme: darkTerm})
+		term, err := terminal.New(terminal.Options{Conn: nopConn{}, Transparent: true, Font: termFont, Theme: lightTerm, DarkTheme: darkTerm, NoBlink: prefs.Cursor == "solid"})
 		if err == nil {
 			term.Feed([]byte("\x1b[31mCould not start a session: " + a.err + "\x1b[0m\r\n"))
 			p.term = term
@@ -220,12 +221,17 @@ func (a *App) attach(p *Pane, cols, rows int) {
 			a.post(fn)
 		}
 	}
+	var conn io.ReadWriteCloser = p.stream
+	if prefs.Cursor == "solid" {
+		conn = &solidConn{ReadWriteCloser: p.stream, resize: p.stream.Resize}
+	}
 	term, err := terminal.New(terminal.Options{
-		Conn:        p.stream,
+		Conn:        conn,
 		Font:        termFont,
 		Theme:       lightTerm,
 		DarkTheme:   darkTerm,
 		Transparent: true,
+		NoBlink:     prefs.Cursor == "solid",
 		OnTitle: func(title string) {
 			update(func() { p.title = title })
 		},
