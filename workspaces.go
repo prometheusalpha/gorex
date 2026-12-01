@@ -249,7 +249,7 @@ func gitLine(c *ui.Context, k *colors, g gitState) {
 // renameWorkspaceField edits the name of a workspace in place, as
 // renameField a tab's.
 func (a *App) renameWorkspaceField(c *ui.Context, w *Workspace) {
-	in := ui.TextInput(c, &a.renameText).Placeholder(w.label()).MinWidth(0).Height(22).FontSize(13).AutoFocus()
+	in := ui.TextInputBase(c, &a.renameText).Placeholder(w.label()).MinWidth(0).FontSize(13).AutoFocus()
 	done := func(keep bool) {
 		if keep {
 			w.Name = strings.TrimSpace(a.renameText)
