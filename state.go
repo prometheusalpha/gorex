@@ -100,6 +100,7 @@ type App struct {
 	renameFocus  bool
 	saveDue      bool
 	lastSave     time.Time
+	copiedAt     time.Time
 	quitting     bool
 	focusedWin   bool
 	lastSnapshot string
@@ -202,7 +203,7 @@ func (a *App) newPane(dir string, cols, rows int) *Pane {
 // attach makes the pane's terminal, attached to its session.
 func (a *App) attach(p *Pane, cols, rows int) {
 	if p.SID == "" {
-		term, err := terminal.New(terminal.Options{Conn: nopConn{}, Transparent: true, Font: termFont, Theme: lightTerm, DarkTheme: darkTerm, NoBlink: prefs.Cursor == "solid"})
+		term, err := terminal.New(terminal.Options{Conn: nopConn{}, Transparent: true, Font: termFont, Theme: lightTerm, DarkTheme: darkTerm, NoBlink: prefs.Cursor == "solid", CopyOnSelect: copyOnSelectMode(), OnCopy: func(string, terminal.CopySource) { a.copied() }})
 		if err == nil {
 			term.Feed([]byte("\x1b[31mCould not start a session: " + a.err + "\x1b[0m\r\n"))
 			p.term = term
@@ -226,12 +227,16 @@ func (a *App) attach(p *Pane, cols, rows int) {
 		conn = &solidConn{ReadWriteCloser: p.stream, resize: p.stream.Resize}
 	}
 	term, err := terminal.New(terminal.Options{
-		Conn:        conn,
-		Font:        termFont,
-		Theme:       lightTerm,
-		DarkTheme:   darkTerm,
-		Transparent: true,
-		NoBlink:     prefs.Cursor == "solid",
+		Conn:         conn,
+		Font:         termFont,
+		Theme:        lightTerm,
+		DarkTheme:    darkTerm,
+		Transparent:  true,
+		NoBlink:      prefs.Cursor == "solid",
+		CopyOnSelect: copyOnSelectMode(),
+		OnCopy: func(string, terminal.CopySource) {
+			a.copied()
+		},
 		OnTitle: func(title string) {
 			update(func() { p.title = title })
 		},
@@ -775,6 +780,15 @@ func (a *App) snapshot() savedLayout {
 
 // changed notes that the layout changed, to save it soon.
 func (a *App) changed() { a.saveDue = true }
+
+// copied notes a copy, which the title bar says for a bit.
+func (a *App) copied() {
+	a.copiedAt = time.Now()
+	a.services.Invalidate()
+	// Another frame hides the toast: models change on the main thread,
+	// but Invalidate runs from anywhere.
+	time.AfterFunc(copiedFor, func() { a.services.Invalidate() })
+}
 
 // save sends the layout to the server, which keeps it on disk.
 func (a *App) save() {

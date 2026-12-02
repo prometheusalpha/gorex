@@ -81,3 +81,33 @@ func TestSaveSetting(t *testing.T) {
 		t.Errorf("saved into a blank file %+v, %v", s, err)
 	}
 }
+
+// TestCopyOnSelect checks that selecting copies unless settings.json
+// turns it off, and that the toggle keeps no key for the default.
+func TestCopyOnSelect(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("GOREX_DIR", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Cleanup(func() { applySettings(settings{}) })
+
+	applySettings(settings{})
+	if !copyOnSelectOn() {
+		t.Error("selecting does not copy by default")
+	}
+	a := &App{}
+	a.toggleCopyOnSelect()
+	if copyOnSelectOn() {
+		t.Error("the toggle did not turn copying off")
+	}
+	s, err := readSettings()
+	if err != nil || s.CopyOnSelect == nil || *s.CopyOnSelect {
+		t.Errorf("the toggle saved %+v, %v", s.CopyOnSelect, err)
+	}
+	a.toggleCopyOnSelect()
+	if !copyOnSelectOn() {
+		t.Error("the toggle did not turn copying back on")
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "settings.json")); strings.Contains(string(b), "copyOnSelect") {
+		t.Errorf("the default kept a key: %s", b)
+	}
+}

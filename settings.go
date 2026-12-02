@@ -25,8 +25,12 @@ type settings struct {
 	Appearance string `json:"appearance,omitempty"`
 	// Cursor is "solid" to keep the cursor from blinking, or "blink" (the
 	// default). A program can still make it blink.
-	Cursor   string  `json:"cursor,omitempty"`
-	FontSize float32 `json:"fontSize,omitempty"`
+	Cursor string `json:"cursor,omitempty"`
+	// CopyOnSelect copies what the pointer selects as the selection
+	// ends, as Ghostty's copy-on-select does: selecting copies to the
+	// clipboard unless settings.json sets it false.
+	CopyOnSelect *bool   `json:"copyOnSelect,omitempty"`
+	FontSize     float32 `json:"fontSize,omitempty"`
 	// FontFamily is a family, or a comma-separated list, that the
 	// terminals try before the embedded JetBrains Mono.
 	FontFamily string `json:"fontFamily,omitempty"`
@@ -126,9 +130,11 @@ func (a *App) reloadSettings() {
 	}
 	err = applySettings(s)
 	applyAppearance()
+	syncCopyMenu()
 	a.eachTerm(func(t *terminal.Terminal) {
 		t.SetFont(termFont)
 		t.SetTheme(lightTerm, darkTerm)
+		t.SetCopyOnSelect(copyOnSelectMode())
 	})
 	if err != nil {
 		mygo.Dialog.Error("GoRex could not load the theme", err.Error())
@@ -193,6 +199,39 @@ func applyAppearance() {
 func (a *App) toggleSidebar() {
 	prefs.HideSidebar = !prefs.HideSidebar
 	saveSetting("hideSidebar", prefs.HideSidebar)
+}
+
+// copyOnSelectOn reports whether selecting copies: on unless
+// settings.json turns it off.
+func copyOnSelectOn() bool { return prefs.CopyOnSelect == nil || *prefs.CopyOnSelect }
+
+// copyOnSelectMode is where selections go, for the terminals.
+func copyOnSelectMode() terminal.CopyOnSelect {
+	if copyOnSelectOn() {
+		return terminal.CopyOnSelectClipboard
+	}
+	return terminal.CopyOnSelectNone
+}
+
+func (a *App) toggleCopyOnSelect() {
+	v := !copyOnSelectOn()
+	if v {
+		prefs.CopyOnSelect = nil // on is the default
+	} else {
+		prefs.CopyOnSelect = &v
+	}
+	a.eachTerm(func(t *terminal.Terminal) { t.SetCopyOnSelect(copyOnSelectMode()) })
+	syncCopyMenu()
+	saveSetting("copyOnSelect", prefs.CopyOnSelect)
+}
+
+// syncCopyMenu checks the menu's Copy on Select from the settings.
+func syncCopyMenu() {
+	if m := mygo.App.Menu(); m != nil {
+		if it := m.ItemByID("copyOnSelect"); it != nil {
+			it.SetChecked(copyOnSelectOn())
+		}
+	}
 }
 
 func (a *App) setAppearance(v string) {

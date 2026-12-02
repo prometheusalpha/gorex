@@ -15,6 +15,7 @@ const (
 	cardR     = 12 // the panes' corners
 	headerH   = 33 // the panes' headers
 	activeFor = 1500 * time.Millisecond
+	copiedFor = 2 * time.Second
 )
 
 func (a *App) view(c *ui.Context) {
@@ -83,6 +84,9 @@ func (a *App) titleBar(c *ui.Context, k *colors) {
 		// window, and a double click on which zooms it.
 		ui.Spacer(c).MinWidth(titleFree - 14)
 		ui.Row(c).Gap(2).AlignItems(ui.Center).Shrink(0).Children(func() {
+			if time.Since(a.copiedAt) < copiedFor {
+				ui.Text(c, "Copied").FontSize(12).FontWeight(500).TextColor(k.textMuted).SingleLine()
+			}
 			if iconButton(c, k, "command", "Command Palette", 30, 17).Tooltip(tip("Command Palette", &cmdPalette)).Clicked() {
 				a.openPalette()
 			}

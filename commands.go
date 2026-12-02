@@ -204,6 +204,9 @@ func (a *App) menu() *mygo.Menu {
 			item(&cmdPalette2),
 			mygo.Separator(),
 			item(&cmdSidebar),
+			{ID: "copyOnSelect", Label: "Copy on Select", Type: mygo.MenuItemCheckbox, Checked: copyOnSelectOn(), Click: func(*mygo.MenuItem, *mygo.Window) {
+				a.toggleCopyOnSelect()
+			}},
 			mygo.Separator(),
 			item(&cmdZoom),
 			item(&cmdEqualize),
