@@ -244,6 +244,11 @@ func (a *App) paneCard(c *ui.Context, k *colors, t *Tab, p *Pane) ui.Element {
 	if focused {
 		bg, border, shadow = k.cardFocused, k.cardBorderFocused, k.shadowFocused
 	}
+	// The cards let more of a background image through than of the
+	// gradient: it is what the user chose to see.
+	if bgImage != nil {
+		bg = bg.Alpha(cardOverImage)
+	}
 	card.Background(bg).Border(1, border).
 		Shadow(0, 1, 2, 0, shadow).
 		Shadow(0, 6, 22, -2, shadow)

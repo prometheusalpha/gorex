@@ -23,6 +23,13 @@ import (
 type settings struct {
 	// Appearance is "light", "dark", or "" to follow the system.
 	Appearance string `json:"appearance,omitempty"`
+	// BackgroundImage is an image's path, shown behind the panes under
+	// the gradient: BackgroundImageOpacity is how much of it shows through,
+	// from 0 to 1 (0.5 by default). BackgroundImageFit is "cover" (the
+	// default), "contain" or "stretch".
+	BackgroundImage        string  `json:"backgroundImage,omitempty"`
+	BackgroundImageOpacity float32 `json:"backgroundImageOpacity,omitempty"`
+	BackgroundImageFit     string  `json:"backgroundImageFit,omitempty"`
 	// Cursor is "solid" to keep the cursor from blinking, or "blink" (the
 	// default). A program can still make it blink.
 	Cursor string `json:"cursor,omitempty"`
@@ -105,6 +112,14 @@ func applySettings(s settings) error {
 		termFont.Family = f + ", " + termFont.Family
 	}
 	termFont.Features = prefs.FontFeatures
+	if prefs.BackgroundImageOpacity <= 0 || prefs.BackgroundImageOpacity > 1 {
+		prefs.BackgroundImageOpacity = defaultBgOpacity
+	}
+	var bgErr error
+	bgImage = nil
+	if prefs.BackgroundImage != "" {
+		bgImage, bgErr = loadImage(prefs.BackgroundImage)
+	}
 	if prefs.LineHeight >= 0.8 && prefs.LineHeight <= 2 {
 		termFont.LineHeight = prefs.LineHeight
 	}
@@ -117,7 +132,7 @@ func applySettings(s settings) error {
 			applyTheme(light, dark)
 		}
 	}
-	return err
+	return errors.Join(err, bgErr)
 }
 
 // reloadSettings applies settings.json again, to the panes open too, as
@@ -137,7 +152,7 @@ func (a *App) reloadSettings() {
 		t.SetCopyOnSelect(copyOnSelectMode())
 	})
 	if err != nil {
-		mygo.Dialog.Error("GoRex could not load the theme", err.Error())
+		mygo.Dialog.Error("GoRex could not apply its settings", err.Error())
 	}
 }
 

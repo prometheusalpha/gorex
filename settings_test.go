@@ -1,6 +1,8 @@
 package main
 
 import (
+	"image"
+	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
@@ -109,5 +111,26 @@ func TestCopyOnSelect(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, "settings.json")); strings.Contains(string(b), "copyOnSelect") {
 		t.Errorf("the default kept a key: %s", b)
+	}
+}
+
+// TestBackgroundImage loads the image settings.json names, relative to its
+// folder, and keeps the gradient alone when it does not load.
+func TestBackgroundImage(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("GOREX_DIR", dir)
+	t.Cleanup(func() { applySettings(settings{}) })
+	f, _ := os.Create(filepath.Join(dir, "bg.png"))
+	png.Encode(f, image.NewRGBA(image.Rect(0, 0, 4, 3)))
+	f.Close()
+
+	if err := applySettings(settings{BackgroundImage: "bg.png"}); err != nil || bgImage == nil {
+		t.Fatalf("image not loaded: %v", err)
+	}
+	if w, h := bgImage.Size(); w != 4 || h != 3 || prefs.BackgroundImageOpacity != defaultBgOpacity {
+		t.Errorf("loaded %dx%d, opacity %v", w, h, prefs.BackgroundImageOpacity)
+	}
+	if err := applySettings(settings{BackgroundImage: "missing.png"}); err == nil || bgImage != nil {
+		t.Errorf("a missing image loaded: %v", err)
 	}
 }

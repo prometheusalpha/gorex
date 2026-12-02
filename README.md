@@ -51,7 +51,11 @@ Ghostty's, by name as its theme setting takes it (`"Ayu Mirage"`, or
 or those Ghostty ships. Reload Settings (⇧⌘,) applies it again. `cursor` is
 `"solid"` to stop the cursor blinking (`"blink"` is the default); it applies
 to panes opened after the change, and keeps programs from turning blinking
-on with `?12h`.
+on with `?12h`. `copyOnSelect` is `false` to stop selecting from copying: selecting copies by default, as Ghostty's copy-on-select does, and the title bar says Copied. `backgroundImage` is an image's path (from `~`, or from
+settings.json's folder), shown behind the panes, as View > Background Image
+chooses it; `backgroundImageOpacity`, from 0 to 1 (0.5), is how much of it
+shows through the gradient, and `backgroundImageFit` is `"cover"` (the
+default), `"contain"` or `"stretch"`.
 
 ## Shortcuts
 

@@ -114,15 +114,34 @@ func colorsOf(c *ui.Context) *colors {
 	return &lightColors
 }
 
-// paintBackground paints the window's background.
+// paintBackground paints the window's background: the gradient, or the
+// background image under it, the gradient's opacity what the image's
+// leaves. The gradient goes under the image too, where "contain" leaves
+// room.
 func paintBackground(p *ui.Painter, r ui.Rect, k *colors) {
+	paintGradient(p, r, k, 1)
+	if bgImage != nil {
+		p.Image(bgImage, r, bgFit())
+		paintGradient(p, r, k, 1-prefs.BackgroundImageOpacity)
+	}
+}
+
+func paintGradient(p *ui.Painter, r ui.Rect, k *colors, a float32) {
 	h1, h2 := r.H*0.38, r.H*0.32
-	p.FillGradient(ui.Rect{X: r.X, Y: r.Y, W: r.W, H: h1 + 1}, ui.LinearGradient{From: k.bgTop, To: k.bgMid, Angle: 180}, 0)
-	p.FillGradient(ui.Rect{X: r.X, Y: r.Y + h1, W: r.W, H: h2 + 1}, ui.LinearGradient{From: k.bgMid, To: k.bgLow, Angle: 180}, 0)
-	p.FillGradient(ui.Rect{X: r.X, Y: r.Y + h1 + h2, W: r.W, H: r.H - h1 - h2}, ui.LinearGradient{From: k.bgLow, To: k.bgBottom, Angle: 180}, 0)
-	clear := k.bgTint
+	// The bands overlap a pixel against seams, which shows as lines where
+	// they are translucent over the image.
+	var seam float32 = 1
+	if a < 1 {
+		seam = 0
+	}
+	top, mid, low, bottom := k.bgTop.Alpha(a), k.bgMid.Alpha(a), k.bgLow.Alpha(a), k.bgBottom.Alpha(a)
+	p.FillGradient(ui.Rect{X: r.X, Y: r.Y, W: r.W, H: h1 + seam}, ui.LinearGradient{From: top, To: mid, Angle: 180}, 0)
+	p.FillGradient(ui.Rect{X: r.X, Y: r.Y + h1, W: r.W, H: h2 + seam}, ui.LinearGradient{From: mid, To: low, Angle: 180}, 0)
+	p.FillGradient(ui.Rect{X: r.X, Y: r.Y + h1 + h2, W: r.W, H: r.H - h1 - h2}, ui.LinearGradient{From: low, To: bottom, Angle: 180}, 0)
+	tint := k.bgTint.Alpha(a)
+	clear := tint
 	clear.A = 0
-	p.FillGradient(r, ui.LinearGradient{From: clear, To: k.bgTint, Angle: 90, Start: 0.35, End: 1}, 0)
+	p.FillGradient(r, ui.LinearGradient{From: clear, To: tint, Angle: 90, Start: 0.35, End: 1}, 0)
 }
 
 //go:embed assets/fonts/JetBrainsMono-Regular.ttf

@@ -56,6 +56,8 @@ var (
 	cmdLight       = command{Title: "Appearance: Light", Run: func(a *App) { a.setAppearance("light") }}
 	cmdDark        = command{Title: "Appearance: Dark", Run: func(a *App) { a.setAppearance("dark") }}
 	cmdSystem      = command{Title: "Appearance: System", Run: func(a *App) { a.setAppearance("") }}
+	cmdChooseBg    = command{Title: "Choose Background Image…", Run: func(a *App) { a.chooseBackground() }}
+	cmdRemoveBg    = command{Title: "Remove Background Image", Run: func(a *App) { a.removeBackground() }}
 	cmdReload      = command{Title: "Reload Settings", Accel: "CmdOrCtrl+Shift+,", Keys: "⇧⌘,", Other: ctrlShift(ui.KeyComma), Run: func(a *App) { a.reloadSettings() }}
 	cmdEndAll      = command{Title: "Quit and End All Sessions", Accel: "CmdOrCtrl+Alt+Q", Keys: "⌥⌘Q", Run: func(a *App) { a.quitAndEnd() }}
 
@@ -73,7 +75,7 @@ var paletteCommands = []*command{
 	&cmdNewWorkspace, &cmdRenameWorkspace, &cmdCloseWorkspace, &cmdNextWorkspace, &cmdPrevWorkspace,
 	&cmdFocusLeft, &cmdFocusRight, &cmdFocusUp, &cmdFocusDown,
 	&cmdGrowLeft, &cmdGrowRight, &cmdGrowUp, &cmdGrowDown,
-	&cmdSidebar, &cmdBigger, &cmdSmaller, &cmdActualSize, &cmdLight, &cmdDark, &cmdSystem, &cmdReload,
+	&cmdSidebar, &cmdBigger, &cmdSmaller, &cmdActualSize, &cmdLight, &cmdDark, &cmdSystem, &cmdChooseBg, &cmdRemoveBg, &cmdReload,
 	&cmdClearScroll, &cmdRestart, &cmdEndAll,
 }
 
@@ -222,6 +224,7 @@ func (a *App) menu() *mygo.Menu {
 				appearance("Light", "light"),
 				appearance("Dark", "dark"),
 			}},
+			{Label: "Background Image", Submenu: []*mygo.MenuItem{item(&cmdChooseBg), item(&cmdRemoveBg)}},
 			item(&cmdReload),
 			mygo.Separator(),
 			{Role: mygo.RoleToggleFullScreen},
