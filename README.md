@@ -68,7 +68,7 @@ default), `"contain"` or `"stretch"`.
 | ⌥⌘ arrows | Alt+arrows | Focus the pane in that direction |
 | ⌃⌘ arrows | Alt+Shift+arrows | Move the nearest divider |
 | ⌃⌘= | | Equalize panes |
-| ⌘1…⌘9, ⇧⌘[ ⇧⌘], ⌃Tab | Ctrl+Shift+1…9, Ctrl+PageUp/PageDown, Ctrl+Tab | Switch tabs |
+| ⌘1…⌘9, ⌃Tab ⌃⇧Tab, ⇧⌘[ ⇧⌘] | Ctrl+Shift+1…9, Ctrl+PageUp/PageDown, Ctrl+Tab | Switch tabs |
 | ⇧⌘R | Ctrl+Shift+R | Rename tab |
 | ⌃⌘N | Ctrl+Shift+N | New workspace |
 | ⌘B | Ctrl+Shift+B | Show or hide the sidebar |
